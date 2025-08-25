@@ -107,7 +107,8 @@ const AuthNavigator = () => {
 
 const AppNavigator = () => {
   const { user, loading } = useAuth();
-  const { hasCompletedOnboarding, isOnboarding, completeOnboarding } = useOnboarding();
+  const { hasCompletedOnboarding, isOnboarding, completeOnboarding } =
+    useOnboarding();
   const [loadingMessage, setLoadingMessage] = React.useState(
     "Initializing Bible Focus..."
   );

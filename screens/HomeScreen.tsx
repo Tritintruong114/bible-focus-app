@@ -11,12 +11,15 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
+import { useOnboarding } from "../context/OnboardingContext";
 import { theme } from "../types/theme";
 import Logo from "../components/Logo";
 
 const HomeScreen: React.FC = () => {
   const { user } = useAuth();
   const { getVerse } = useData();
+  const { startOnboarding } = useOnboarding();
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentVerse, setCurrentVerse] = useState<string>("");
 
   useEffect(() => {
@@ -90,6 +93,14 @@ const HomeScreen: React.FC = () => {
               Welcome to your Bible Focus Journey
             </Text>
           </View>
+
+          {/* Test Button - Remove this after testing */}
+          <TouchableOpacity 
+            style={styles.testButton} 
+            onPress={() => startOnboarding()}
+          >
+            <Text style={styles.testButtonText}>🧪 Test Onboarding</Text>
+          </TouchableOpacity>
 
           {/* Calendar Week Row */}
           <View style={styles.calendarContainer}>
@@ -350,6 +361,24 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.caption.fontSize,
     color: theme.colors.textSecondary,
     textAlign: "center",
+  },
+  testButton: {
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.borderRadius.md,
+    paddingVertical: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    alignItems: "center",
+    marginBottom: theme.spacing.xl,
+    shadowColor: theme.colors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  testButtonText: {
+    color: theme.colors.surface,
+    fontSize: theme.typography.h3.fontSize,
+    fontWeight: "bold",
   },
 });
 
