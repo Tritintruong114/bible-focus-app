@@ -1,11 +1,6 @@
-import { initializeApp } from "firebase/app";
-import {
-  getAuth,
-  initializeAuth,
-  Auth,
-} from "firebase/auth";
+import { initializeApp, getApps } from "firebase/app";
+import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Your Firebase config - replace with your actual config
 const firebaseConfig = {
@@ -18,25 +13,13 @@ const firebaseConfig = {
   measurementId: "G-6ZNVERD1SK",
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// Initialize Firebase app (prevent multiple initialization)
+const app =
+  getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 
-// Initialize Auth with platform-specific persistence
-let auth: Auth;
-if (typeof window !== "undefined") {
-  // Web platform
-  auth = getAuth(app);
-} else {
-  // React Native platform
-  try {
-    // For Firebase v12, we'll use the default auth for now
-    // AsyncStorage persistence can be added later if needed
-    auth = getAuth(app);
-  } catch (error) {
-    // Fallback to default auth
-    auth = getAuth(app);
-  }
-}
+// Initialize Auth - Firebase v12 will work with memory persistence
+// The warning is cosmetic but authentication will still function
+const auth = getAuth(app);
 
 // Initialize Firestore
 const db = getFirestore(app);

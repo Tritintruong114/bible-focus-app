@@ -199,13 +199,18 @@ export const GardenProvider: React.FC<GardenProviderProps> = ({ children }) => {
               .toString(36)
               .substr(2, 9)}`,
             userId: user.id,
-            type: item.type === "fruit" ? "fruit" : "special",
+            type: "special",
             name: `Harvested ${item.name}`,
             description: `Freshly harvested ${item.name}`,
             quantity: 1,
             maxQuantity: 99,
             rarity: item.rarity,
-            effects: item.effects,
+            effects: item.effects.map(effect => ({
+              type: "blessing" as const,
+              value: effect.value,
+              duration: effect.duration,
+              description: effect.description
+            })),
             obtainedAt: new Date(),
           };
 

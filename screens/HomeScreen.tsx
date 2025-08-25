@@ -95,8 +95,8 @@ const HomeScreen: React.FC = () => {
           </View>
 
           {/* Test Button - Remove this after testing */}
-          <TouchableOpacity 
-            style={styles.testButton} 
+          <TouchableOpacity
+            style={styles.testButton}
             onPress={() => startOnboarding()}
           >
             <Text style={styles.testButtonText}>🧪 Test Onboarding</Text>
@@ -196,12 +196,19 @@ const HomeScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: theme.colors.background,
   },
   gradient: {
     flex: 1,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   scrollContent: {
     padding: theme.spacing.md,
+    zIndex: 1,
   },
   header: {
     alignItems: "center",
@@ -304,8 +311,8 @@ const styles = StyleSheet.create({
   verseText: {
     fontSize: theme.typography.body.fontSize,
     color: theme.colors.text,
-    lineHeight: theme.typography.body.lineHeight,
     textAlign: "center",
+    lineHeight: theme.typography.body.lineHeight,
     fontStyle: "italic",
     marginBottom: theme.spacing.md,
   },
@@ -319,7 +326,6 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.caption.fontSize,
     color: theme.colors.primary,
     marginLeft: theme.spacing.xs,
-    fontWeight: "600",
   },
   quickActions: {
     marginBottom: theme.spacing.xl,
@@ -363,22 +369,16 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   testButton: {
-    backgroundColor: theme.colors.primary,
+    backgroundColor: theme.colors.secondary,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
     borderRadius: theme.borderRadius.md,
-    paddingVertical: theme.spacing.md,
-    paddingHorizontal: theme.spacing.lg,
-    alignItems: "center",
-    marginBottom: theme.spacing.xl,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
+    marginBottom: theme.spacing.md,
   },
   testButtonText: {
     color: theme.colors.surface,
-    fontSize: theme.typography.h3.fontSize,
-    fontWeight: "bold",
+    fontSize: theme.typography.caption.fontSize,
+    fontWeight: "600",
   },
 });
 

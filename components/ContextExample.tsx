@@ -41,6 +41,8 @@ const ContextExample: React.FC = () => {
         focusTime: {
           ...analytics?.focusTime,
           daily: (analytics?.focusTime.daily || 0) + 25,
+          weekly: (analytics?.focusTime.weekly || 0) + 25,
+          monthly: (analytics?.focusTime.monthly || 0) + 25,
           total: (analytics?.focusTime.total || 0) + 25,
         },
       });

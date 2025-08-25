@@ -136,9 +136,23 @@ export class AuthService {
         // Update last login time if it's been more than 1 hour
         const lastLogin = userData.lastLoginAt;
         const now = new Date();
+        let lastLoginTime: Date;
+
+        if (lastLogin instanceof Date) {
+          lastLoginTime = lastLogin;
+        } else if (
+          lastLogin &&
+          typeof lastLogin === "object" &&
+          "toDate" in lastLogin
+        ) {
+          // Handle Firestore Timestamp
+          lastLoginTime = (lastLogin as any).toDate();
+        } else {
+          lastLoginTime = new Date(0); // Fallback to epoch
+        }
         if (
           !lastLogin ||
-          (now.getTime() - lastLogin.getTime()) > 60 * 60 * 1000
+          now.getTime() - lastLoginTime.getTime() > 60 * 60 * 1000
         ) {
           // Update last login asynchronously without blocking
           setDoc(
@@ -154,7 +168,7 @@ export class AuthService {
         return userData;
       }
     } catch (error) {
-      console.error("Error getting current user:", error);
+      console.error("❌ Error getting current user:", error);
     }
     return null;
   }

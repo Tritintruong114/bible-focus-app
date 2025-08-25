@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,9 @@ import {
   SafeAreaView,
   TouchableOpacity,
   Dimensions,
+  ScrollView,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -56,21 +59,48 @@ interface OnboardingScreenProps {
 
 const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const progress = ((currentStep + 1) / onboardingSteps.length) * 100;
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const scrollRef = useRef<ScrollView | null>(null);
+
+  // Calculate progress based on current step and scroll position
+  const progress =
+    ((currentStep + 1 + scrollProgress) / onboardingSteps.length) * 100;
 
   const handleNext = () => {
     if (currentStep < onboardingSteps.length - 1) {
-      setCurrentStep(currentStep + 1);
+      const nextIndex = currentStep + 1;
+      setCurrentStep(nextIndex);
+      setScrollProgress(0);
+      scrollRef.current?.scrollTo({ x: nextIndex * width, animated: true });
     } else {
       onComplete();
     }
   };
 
   const handleSkip = () => {
-    onComplete();
+    scrollRef.current?.scrollTo({
+      x: (onboardingSteps.length - 1) * width,
+      animated: true,
+    });
+    setCurrentStep(onboardingSteps.length - 1);
+    setScrollProgress(0);
   };
 
-  const currentStepData = onboardingSteps[currentStep];
+  const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetX = e.nativeEvent.contentOffset.x;
+    const currentIndex = Math.floor(offsetX / width);
+    const fractionalProgress = (offsetX % width) / width;
+
+    setCurrentStep(currentIndex);
+    setScrollProgress(fractionalProgress);
+  };
+
+  const handleMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetX = e.nativeEvent.contentOffset.x;
+    const index = Math.round(offsetX / width);
+    setCurrentStep(index);
+    setScrollProgress(0);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -93,41 +123,40 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
           <Text style={styles.skipText}>Skip</Text>
         </TouchableOpacity>
 
-        {/* Content */}
-        <View style={styles.content}>
-          {/* Custom Illustration */}
-          <View style={styles.illustrationContainer}>
-            <OnboardingIllustration step={currentStep} size={140} />
-          </View>
-
-          {/* Title */}
-          <Text style={styles.title}>{currentStepData.title}</Text>
-
-          {/* Message */}
-          <Text style={styles.message}>{currentStepData.message}</Text>
-
-          {/* Action Button */}
-          <TouchableOpacity style={styles.actionButton} onPress={handleNext}>
-            <Text style={styles.actionButtonText}>
-              {currentStepData.actionText}
-            </Text>
-            <Ionicons
-              name="arrow-forward"
-              size={20}
-              color={theme.colors.surface}
-            />
-          </TouchableOpacity>
-        </View>
-
-        {/* Navigation Dots */}
-        <View style={styles.dotsContainer}>
-          {onboardingSteps.map((_, index) => (
-            <View
-              key={index}
-              style={[styles.dot, index === currentStep && styles.activeDot]}
-            />
+        {/* Content - Swipable */}
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onScroll={handleScroll}
+          onMomentumScrollEnd={handleMomentumEnd}
+          scrollEventThrottle={16}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {onboardingSteps.map((step, index) => (
+            <View key={step.id} style={[styles.page, { width }]}>
+              <View style={styles.content}>
+                <View style={styles.illustrationContainer}>
+                  <OnboardingIllustration step={index} size={140} />
+                </View>
+                <Text style={styles.title}>{step.title}</Text>
+                <Text style={styles.message}>{step.message}</Text>
+                <TouchableOpacity
+                  style={styles.actionButton}
+                  onPress={handleNext}
+                >
+                  <Text style={styles.actionButtonText}>{step.actionText}</Text>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={20}
+                    color={theme.colors.surface}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
           ))}
-        </View>
+        </ScrollView>
       </LinearGradient>
     </SafeAreaView>
   );
@@ -136,13 +165,20 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: theme.colors.background,
   },
   gradient: {
     flex: 1,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   progressContainer: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.lg,
+    zIndex: 2,
   },
   progressBar: {
     height: 4,
@@ -165,12 +201,19 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: theme.spacing.xl,
     right: theme.spacing.lg,
-    zIndex: 1,
+    zIndex: 3,
   },
   skipText: {
     fontSize: theme.typography.body.fontSize,
     color: theme.colors.primary,
     fontWeight: "600",
+  },
+  scrollContent: {
+    alignItems: "center",
+    zIndex: 1,
+  },
+  page: {
+    flex: 1,
   },
   content: {
     flex: 1,
@@ -215,22 +258,6 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.h3.fontSize,
     fontWeight: "bold",
     marginRight: theme.spacing.sm,
-  },
-  dotsContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    paddingBottom: theme.spacing.xl,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: theme.colors.border,
-    marginHorizontal: theme.spacing.xs,
-  },
-  activeDot: {
-    backgroundColor: theme.colors.primary,
-    width: 24,
   },
 });
 

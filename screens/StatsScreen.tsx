@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
   SafeAreaView,
-  RefreshControl
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../context/AuthContext';
-import { TimerService } from '../services/timerService';
-import { theme } from '../types/theme';
-import { TimerStats, TimerSession } from '../types';
+  RefreshControl,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "../context/AuthContext";
+import { TimerService } from "../services/timerService";
+import { theme } from "../types/theme";
+import { TimerStats, TimerSession } from "../types";
 
 const StatsScreen: React.FC = () => {
   const { user } = useAuth();
@@ -30,12 +30,12 @@ const StatsScreen: React.FC = () => {
     try {
       const [userStats, sessions] = await Promise.all([
         TimerService.getUserStats(user!.id),
-        TimerService.getUserSessions(user!.id, 10)
+        TimerService.getUserSessions(user!.id, 10),
       ]);
       setStats(userStats);
       setRecentSessions(sessions);
     } catch (error) {
-      console.error('Failed to load data:', error);
+      console.error("Failed to load data:", error);
     }
   };
 
@@ -55,26 +55,34 @@ const StatsScreen: React.FC = () => {
   };
 
   const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
+    return new Date(date).toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
     });
   };
 
   const getStreakEmoji = (streak: number) => {
-    if (streak >= 7) return '🔥';
-    if (streak >= 3) return '⚡';
-    if (streak >= 1) return '✨';
-    return '🌱';
+    if (streak >= 7) return "🔥";
+    if (streak >= 3) return "⚡";
+    if (streak >= 1) return "✨";
+    return "🌱";
   };
 
   const getProgressLevel = (totalMinutes: number) => {
-    if (totalMinutes >= 1000) return { level: 'Master', emoji: '👑', color: theme.colors.gold };
-    if (totalMinutes >= 500) return { level: 'Advanced', emoji: '🌟', color: theme.colors.accent };
-    if (totalMinutes >= 100) return { level: 'Intermediate', emoji: '⭐', color: theme.colors.success };
-    if (totalMinutes >= 50) return { level: 'Beginner', emoji: '🌱', color: theme.colors.primary };
-    return { level: 'New', emoji: '🌱', color: theme.colors.textSecondary };
+    if (totalMinutes >= 1000)
+      return { level: "Master", emoji: "👑", color: theme.colors.gold };
+    if (totalMinutes >= 500)
+      return { level: "Advanced", emoji: "🌟", color: theme.colors.accent };
+    if (totalMinutes >= 100)
+      return {
+        level: "Intermediate",
+        emoji: "⭐",
+        color: theme.colors.success,
+      };
+    if (totalMinutes >= 50)
+      return { level: "Beginner", emoji: "🌱", color: theme.colors.primary };
+    return { level: "New", emoji: "🌱", color: theme.colors.textSecondary };
   };
 
   if (!stats) {
@@ -120,10 +128,16 @@ const StatsScreen: React.FC = () => {
             <Text style={styles.sectionTitle}>Your Progress</Text>
             <View style={styles.statsGrid}>
               <View style={styles.statCard}>
-                <Ionicons name="calendar" size={24} color={theme.colors.accent} />
+                <Ionicons
+                  name="calendar"
+                  size={24}
+                  color={theme.colors.accent}
+                />
                 <Text style={styles.statNumber}>{stats.currentStreak}</Text>
                 <Text style={styles.statLabel}>Current Streak</Text>
-                <Text style={styles.statEmoji}>{getStreakEmoji(stats.currentStreak)}</Text>
+                <Text style={styles.statEmoji}>
+                  {getStreakEmoji(stats.currentStreak)}
+                </Text>
               </View>
               <View style={styles.statCard}>
                 <Ionicons name="trophy" size={24} color={theme.colors.gold} />
@@ -135,18 +149,30 @@ const StatsScreen: React.FC = () => {
             <View style={styles.statsGrid}>
               <View style={styles.statCard}>
                 <Ionicons name="time" size={24} color={theme.colors.success} />
-                <Text style={styles.statNumber}>{formatTime(stats.totalMinutes)}</Text>
+                <Text style={styles.statNumber}>
+                  {formatTime(stats.totalMinutes)}
+                </Text>
                 <Text style={styles.statLabel}>Total Time</Text>
               </View>
               <View style={styles.statCard}>
-                <Ionicons name="stats-chart" size={24} color={theme.colors.primary} />
+                <Ionicons
+                  name="stats-chart"
+                  size={24}
+                  color={theme.colors.primary}
+                />
                 <Text style={styles.statNumber}>{stats.totalSessions}</Text>
                 <Text style={styles.statLabel}>Total Sessions</Text>
               </View>
             </View>
             <View style={styles.statCard}>
-              <Ionicons name="analytics" size={24} color={theme.colors.secondary} />
-              <Text style={styles.statNumber}>{stats.averageSessionLength}m</Text>
+              <Ionicons
+                name="analytics"
+                size={24}
+                color={theme.colors.secondary}
+              />
+              <Text style={styles.statNumber}>
+                {stats.averageSessionLength}m
+              </Text>
               <Text style={styles.statLabel}>Average Session Length</Text>
             </View>
           </View>
@@ -163,14 +189,22 @@ const StatsScreen: React.FC = () => {
                         {session.duration} minutes
                       </Text>
                       <Text style={styles.sessionDate}>
-                        {formatDate(session.startTime)}
+                        {formatDate(session.completedAt || new Date())}
                       </Text>
                     </View>
                     <View style={styles.sessionStatus}>
-                      {session.isCompleted ? (
-                        <Ionicons name="checkmark-circle" size={24} color={theme.colors.success} />
+                      {session.completedAt ? (
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={24}
+                          color={theme.colors.success}
+                        />
                       ) : (
-                        <Ionicons name="time" size={24} color={theme.colors.warning} />
+                        <Ionicons
+                          name="time"
+                          size={24}
+                          color={theme.colors.warning}
+                        />
                       )}
                     </View>
                   </View>
@@ -210,8 +244,8 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   loadingText: {
     fontSize: theme.typography.body.fontSize,
@@ -222,7 +256,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.lg,
     marginBottom: theme.spacing.lg,
-    alignItems: 'center',
+    alignItems: "center",
     shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
@@ -242,7 +276,7 @@ const styles = StyleSheet.create({
   progressLevelSubtitle: {
     fontSize: theme.typography.body.fontSize,
     color: theme.colors.textSecondary,
-    textAlign: 'center',
+    textAlign: "center",
   },
   statsContainer: {
     marginBottom: theme.spacing.xl,
@@ -254,8 +288,8 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   statsGrid: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginBottom: theme.spacing.md,
   },
   statCard: {
@@ -263,7 +297,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
-    alignItems: 'center',
+    alignItems: "center",
     marginHorizontal: theme.spacing.xs,
     shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 2 },
@@ -280,7 +314,7 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: theme.typography.caption.fontSize,
     color: theme.colors.textSecondary,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: theme.spacing.xs,
   },
   statEmoji: {
@@ -302,9 +336,9 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   sessionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   sessionInfo: {
     flex: 1,
@@ -320,19 +354,19 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
   sessionStatus: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   sessionScripture: {
     fontSize: theme.typography.body.fontSize,
     color: theme.colors.secondary,
     marginTop: theme.spacing.sm,
-    fontStyle: 'italic',
+    fontStyle: "italic",
   },
   motivationCard: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.lg,
-    alignItems: 'center',
+    alignItems: "center",
     shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -348,15 +382,15 @@ const styles = StyleSheet.create({
   motivationText: {
     fontSize: theme.typography.body.fontSize,
     color: theme.colors.text,
-    textAlign: 'center',
-    fontStyle: 'italic',
+    textAlign: "center",
+    fontStyle: "italic",
     marginBottom: theme.spacing.sm,
     lineHeight: theme.typography.body.lineHeight,
   },
   motivationReference: {
     fontSize: theme.typography.caption.fontSize,
     color: theme.colors.textSecondary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });
 

@@ -165,31 +165,142 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // Listen for auth state changes
   useEffect(() => {
-    // Set a loading timeout to prevent infinite loading
+    // Aggressive loading timeout to prevent any infinite loading
     const loadingTimeout = setTimeout(() => {
-      if (state.loading) {
-        console.log("Auth loading timeout reached, setting loading to false");
+      console.log("Auth loading timeout reached, forcing stop");
+      dispatch({ type: "SET_LOADING", payload: false });
+    }, 1000); // 1 second timeout - very aggressive
+
+    // Check current auth state immediately on mount
+    const checkInitialAuthState = async () => {
+      try {
+        const currentUser = auth.currentUser;
+
+        if (currentUser) {
+          const userData = await AuthService.getCurrentUser();
+          if (userData) {
+            dispatch({ type: "SET_USER", payload: userData });
+          } else {
+            // Create minimal user object from Firebase user
+            dispatch({
+              type: "SET_USER",
+              payload: {
+                id: currentUser.uid,
+                email: currentUser.email || "",
+                displayName: currentUser.displayName || "",
+                createdAt: new Date(),
+                lastLoginAt: new Date(),
+                subscriptionStatus: "free",
+                timezone: "UTC",
+                language: "en",
+                preferences: {
+                  theme: "auto",
+                  notifications: {
+                    enabled: true,
+                    focusReminders: true,
+                    dailyDevotional: true,
+                    weeklyProgress: true,
+                    prayerReminders: true,
+                    soundEnabled: true,
+                    vibrationEnabled: true,
+                  },
+                  privacy: {
+                    shareProgress: false,
+                    shareGarden: false,
+                    shareStats: false,
+                    allowAnalytics: true,
+                  },
+                  accessibility: {
+                    fontSize: "medium",
+                    highContrast: false,
+                    reduceMotion: false,
+                    screenReader: false,
+                  },
+                },
+              },
+            });
+          }
+          // CRITICAL: Stop loading after user setup
+          dispatch({ type: "SET_LOADING", payload: false });
+        } else {
+          dispatch({ type: "SET_USER", payload: null });
+        }
+      } catch (error) {
+        console.error("Error checking initial auth state:", error);
+        dispatch({ type: "SET_USER", payload: null });
+        // CRITICAL: Always stop loading even on error
         dispatch({ type: "SET_LOADING", payload: false });
       }
-    }, 10000); // 10 second timeout
+    };
+
+    // Check immediately
+    checkInitialAuthState();
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        try {
-          // Only fetch user data if we don't already have it or if it's a different user
-          if (!state.user || state.user.id !== firebaseUser.uid) {
+      // Clear the timeout since we got a response
+      clearTimeout(loadingTimeout);
+
+      try {
+        if (firebaseUser) {
+          // Try to get user data, but don't let it block the UI
+          try {
             const userData = await AuthService.getCurrentUser();
-            dispatch({ type: "SET_USER", payload: userData });
+            if (userData) {
+              dispatch({ type: "SET_USER", payload: userData });
+            } else {
+              // If no user data, still set the Firebase user info
+              dispatch({
+                type: "SET_USER",
+                payload: {
+                  id: firebaseUser.uid,
+                  email: firebaseUser.email || "",
+                  displayName: firebaseUser.displayName || "",
+                  createdAt: new Date(),
+                  lastLoginAt: new Date(),
+                  subscriptionStatus: "free",
+                  timezone: "UTC",
+                  language: "en",
+                  preferences: {
+                    theme: "auto",
+                    notifications: {
+                      enabled: true,
+                      focusReminders: true,
+                      dailyDevotional: true,
+                      weeklyProgress: true,
+                      prayerReminders: true,
+                      soundEnabled: true,
+                      vibrationEnabled: true,
+                    },
+                    privacy: {
+                      shareProgress: false,
+                      shareGarden: false,
+                      shareStats: false,
+                      allowAnalytics: true,
+                    },
+                    accessibility: {
+                      fontSize: "medium",
+                      highContrast: false,
+                      reduceMotion: false,
+                      screenReader: false,
+                    },
+                  },
+                },
+              });
+            }
+          } catch (userError) {
+            console.error("Error getting user data:", userError);
+            // Still stop loading even if user data fetch fails
+            dispatch({ type: "SET_LOADING", payload: false });
           }
-        } catch (error) {
-          console.error("Error getting current user:", error);
-          // Don't set user to null on error, keep existing user if available
-          if (!state.user) {
-            dispatch({ type: "SET_USER", payload: null });
-          }
+        } else {
+          dispatch({ type: "SET_USER", payload: null });
         }
-      } else {
-        dispatch({ type: "SET_USER", payload: null });
+
+        // Always stop loading after processing
+        dispatch({ type: "SET_LOADING", payload: false });
+      } catch (error) {
+        console.error("Error in auth state change:", error);
+        dispatch({ type: "SET_LOADING", payload: false });
       }
     });
 
@@ -197,7 +308,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       clearTimeout(loadingTimeout);
       unsubscribe();
     };
-  }, [state.user?.id]); // Only re-run if user ID changes
+  }, []); // Remove dependency to prevent multiple subscriptions
 
   // Auto-refresh user data periodically
   useEffect(() => {
