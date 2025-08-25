@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { OnboardingProvider, useOnboarding } from "./context/OnboardingContext";
 import { TimerProvider } from "./context/TimerContext";
 import { GardenProvider } from "./context/GardenContext";
 import { TokensProvider } from "./context/TokensContext";
@@ -20,6 +21,7 @@ import StatsScreen from "./screens/StatsScreen";
 import SettingsScreen from "./screens/SettingsScreen";
 import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
+import OnboardingScreen from "./screens/OnboardingScreen";
 
 // Components
 import LoadingScreen from "./components/LoadingScreen";
@@ -105,6 +107,7 @@ const AuthNavigator = () => {
 
 const AppNavigator = () => {
   const { user, loading } = useAuth();
+  const { hasCompletedOnboarding, isOnboarding, completeOnboarding } = useOnboarding();
   const [loadingMessage, setLoadingMessage] = React.useState(
     "Initializing Bible Focus..."
   );
@@ -125,6 +128,16 @@ const AppNavigator = () => {
       };
     }
   }, [loading]);
+
+  // Show onboarding for first-time users
+  if (!hasCompletedOnboarding && !isOnboarding) {
+    return <OnboardingScreen onComplete={completeOnboarding} />;
+  }
+
+  // Show onboarding flow
+  if (isOnboarding) {
+    return <OnboardingScreen onComplete={completeOnboarding} />;
+  }
 
   if (loading) {
     return <LoadingScreen message={loadingMessage} />;
@@ -147,21 +160,23 @@ const AppNavigator = () => {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <SettingsProvider>
-        <DataProvider>
-          <TokensProvider>
-            <GardenProvider>
-              <TimerProvider>
-                <NavigationContainer>
-                  <StatusBar style="light" />
-                  <AppNavigator />
-                </NavigationContainer>
-              </TimerProvider>
-            </GardenProvider>
-          </TokensProvider>
-        </DataProvider>
-      </SettingsProvider>
-    </AuthProvider>
+    <OnboardingProvider>
+      <AuthProvider>
+        <SettingsProvider>
+          <DataProvider>
+            <TokensProvider>
+              <GardenProvider>
+                <TimerProvider>
+                  <NavigationContainer>
+                    <StatusBar style="light" />
+                    <AppNavigator />
+                  </NavigationContainer>
+                </TimerProvider>
+              </GardenProvider>
+            </TokensProvider>
+          </DataProvider>
+        </SettingsProvider>
+      </AuthProvider>
+    </OnboardingProvider>
   );
 }

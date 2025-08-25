@@ -12,10 +12,12 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
+import { useOnboarding } from '../context/OnboardingContext';
 import { theme } from '../types/theme';
 
 const SettingsScreen: React.FC = () => {
   const { user, signOut } = useAuth();
+  const { startOnboarding } = useOnboarding();
   const [notifications, setNotifications] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'auto'>('auto');
@@ -31,6 +33,20 @@ const SettingsScreen: React.FC = () => {
           text: 'Sign Out', 
           style: 'destructive', 
           onPress: signOut 
+        }
+      ]
+    );
+  };
+
+  const handleRestartOnboarding = () => {
+    Alert.alert(
+      'Restart Onboarding',
+      'This will show you the app introduction again. Continue?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Restart', 
+          onPress: startOnboarding 
         }
       ]
     );
@@ -181,6 +197,13 @@ const SettingsScreen: React.FC = () => {
                     defaultDuration
                   );
                 }}
+              />
+              
+              <SettingItem
+                icon="school"
+                title="Restart Onboarding"
+                subtitle="Show app introduction again"
+                onPress={handleRestartOnboarding}
               />
             </View>
           </View>
