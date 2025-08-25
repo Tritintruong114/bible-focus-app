@@ -37,13 +37,15 @@ const onboardingSteps: OnboardingStep[] = [
   {
     id: 3,
     title: "Focus & Build",
-    message: "Block distracting apps: Set aside time to spend with God and build your church",
+    message:
+      "Block distracting apps: Set aside time to spend with God and build your church",
     actionText: "Continue",
   },
   {
     id: 4,
     title: "Sustainable Habits",
-    message: "A gentle way to create sustainable habits and bring God back into your day",
+    message:
+      "A gentle way to create sustainable habits and bring God back into your day",
     actionText: "Get Started",
   },
 ];
@@ -79,12 +81,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
         {/* Progress Bar */}
         <View style={styles.progressContainer}>
           <View style={styles.progressBar}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${progress}%` },
-              ]}
-            />
+            <View style={[styles.progressFill, { width: `${progress}%` }]} />
           </View>
           <Text style={styles.progressText}>
             {currentStep + 1} of {onboardingSteps.length}
@@ -127,10 +124,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
           {onboardingSteps.map((_, index) => (
             <View
               key={index}
-              style={[
-                styles.dot,
-                index === currentStep && styles.activeDot,
-              ]}
+              style={[styles.dot, index === currentStep && styles.activeDot]}
             />
           ))}
         </View>
