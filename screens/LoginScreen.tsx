@@ -17,13 +17,17 @@ import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useAuth } from "../context/AuthContext";
 import { theme } from "../types/theme";
+import Logo from "../components/Logo";
 
 type AuthStackParamList = {
   Login: undefined;
   SignUp: undefined;
 };
 
-type LoginScreenNavigationProp = StackNavigationProp<AuthStackParamList, "Login">;
+type LoginScreenNavigationProp = StackNavigationProp<
+  AuthStackParamList,
+  "Login"
+>;
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation<LoginScreenNavigationProp>();
@@ -78,7 +82,7 @@ const LoginScreen: React.FC = () => {
             {/* Header */}
             <View style={styles.header}>
               <View style={styles.logoContainer}>
-                <Text style={styles.logo}>✝</Text>
+                <Logo size={100} />
               </View>
               <Text style={styles.title}>Bible Focus</Text>
               <Text style={styles.subtitle}>

@@ -1,14 +1,15 @@
-import React from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { theme } from '../types/theme';
+import React from "react";
+import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { theme } from "../types/theme";
+import Logo from "./Logo";
 
 interface LoadingScreenProps {
   message?: string;
 }
 
-const LoadingScreen: React.FC<LoadingScreenProps> = ({ 
-  message = 'Loading...' 
+const LoadingScreen: React.FC<LoadingScreenProps> = ({
+  message = "Initializing Bible Focus...",
 }) => {
   return (
     <LinearGradient
@@ -16,16 +17,19 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
       style={styles.container}
     >
       <View style={styles.content}>
-        <View style={styles.iconContainer}>
-          <Text style={styles.icon}>✝</Text>
+        <View style={styles.logoContainer}>
+          <Logo size={100} />
         </View>
         <Text style={styles.title}>Bible Focus</Text>
-        <ActivityIndicator 
-          size="large" 
-          color={theme.colors.primary} 
+        <ActivityIndicator
+          size="large"
+          color={theme.colors.primary}
           style={styles.spinner}
         />
         <Text style={styles.message}>{message}</Text>
+        <Text style={styles.subtitle}>
+          Connecting to your spiritual journey...
+        </Text>
       </View>
     </LinearGradient>
   );
@@ -34,20 +38,20 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   content: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
-  iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+  logoContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
     backgroundColor: theme.colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: theme.spacing.lg,
     shadowColor: theme.colors.primary,
     shadowOffset: {
@@ -67,7 +71,7 @@ const styles = StyleSheet.create({
     fontWeight: theme.typography.h1.fontWeight as any,
     color: theme.colors.primary,
     marginBottom: theme.spacing.xl,
-    textAlign: 'center',
+    textAlign: "center",
   },
   spinner: {
     marginBottom: theme.spacing.lg,
@@ -75,7 +79,13 @@ const styles = StyleSheet.create({
   message: {
     fontSize: theme.typography.body.fontSize,
     color: theme.colors.textSecondary,
-    textAlign: 'center',
+    textAlign: "center",
+  },
+  subtitle: {
+    fontSize: theme.typography.body.fontSize,
+    color: theme.colors.textSecondary,
+    textAlign: "center",
+    marginTop: theme.spacing.sm,
   },
 });
 

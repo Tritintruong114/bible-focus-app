@@ -105,9 +105,29 @@ const AuthNavigator = () => {
 
 const AppNavigator = () => {
   const { user, loading } = useAuth();
+  const [loadingMessage, setLoadingMessage] = React.useState(
+    "Initializing Bible Focus..."
+  );
+
+  React.useEffect(() => {
+    if (loading) {
+      const timeout = setTimeout(() => {
+        setLoadingMessage("Still connecting... Please wait");
+      }, 5000);
+
+      const timeout2 = setTimeout(() => {
+        setLoadingMessage("Taking longer than expected...");
+      }, 10000);
+
+      return () => {
+        clearTimeout(timeout);
+        clearTimeout(timeout2);
+      };
+    }
+  }, [loading]);
 
   if (loading) {
-    return <LoadingScreen message="Loading..." />;
+    return <LoadingScreen message={loadingMessage} />;
   }
 
   return (

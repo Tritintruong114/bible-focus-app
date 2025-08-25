@@ -6,7 +6,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, Auth } from "firebase/auth";
 import { auth } from "../services/firebase";
 import { AuthService } from "../services/authService";
 import { User, AuthContextType, AuthAction } from "../types";
@@ -165,22 +165,39 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // Listen for auth state changes
   useEffect(() => {
+    // Set a loading timeout to prevent infinite loading
+    const loadingTimeout = setTimeout(() => {
+      if (state.loading) {
+        console.log("Auth loading timeout reached, setting loading to false");
+        dispatch({ type: "SET_LOADING", payload: false });
+      }
+    }, 10000); // 10 second timeout
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         try {
-          const userData = await AuthService.getCurrentUser();
-          dispatch({ type: "SET_USER", payload: userData });
+          // Only fetch user data if we don't already have it or if it's a different user
+          if (!state.user || state.user.id !== firebaseUser.uid) {
+            const userData = await AuthService.getCurrentUser();
+            dispatch({ type: "SET_USER", payload: userData });
+          }
         } catch (error) {
           console.error("Error getting current user:", error);
-          dispatch({ type: "SET_USER", payload: null });
+          // Don't set user to null on error, keep existing user if available
+          if (!state.user) {
+            dispatch({ type: "SET_USER", payload: null });
+          }
         }
       } else {
         dispatch({ type: "SET_USER", payload: null });
       }
     });
 
-    return unsubscribe;
-  }, []);
+    return () => {
+      clearTimeout(loadingTimeout);
+      unsubscribe();
+    };
+  }, [state.user?.id]); // Only re-run if user ID changes
 
   // Auto-refresh user data periodically
   useEffect(() => {

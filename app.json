@@ -1,16 +1,16 @@
 {
   "expo": {
-    "name": "bible-focus-app",
+    "name": "Bible Focus",
     "slug": "bible-focus-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/logo.jpg",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/logo.jpg",
       "resizeMode": "contain",
-      "backgroundColor": "#ebf8de"
+      "backgroundColor": "#1e3a8a"
     },
     "ios": {
       "bundleIdentifier": "com.biblefocus.app",
@@ -21,13 +21,13 @@
       "package": "com.biblefocus.app",
       "versionCode": 1,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ebf8de"
+        "foregroundImage": "./assets/logo.jpg",
+        "backgroundColor": "#1e3a8a"
       },
       "edgeToEdgeEnabled": true
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/logo.jpg"
     }
   }
 }

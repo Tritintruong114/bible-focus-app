@@ -1,6 +1,11 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, initializeAuth, Auth } from "firebase/auth";
+import {
+  getAuth,
+  initializeAuth,
+  Auth,
+} from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Your Firebase config - replace with your actual config
 const firebaseConfig = {
@@ -24,13 +29,11 @@ if (typeof window !== "undefined") {
 } else {
   // React Native platform
   try {
-    const { getReactNativePersistence } = require("firebase/auth");
-    const AsyncStorage = require("@react-native-async-storage/async-storage");
-    auth = initializeAuth(app, {
-      persistence: getReactNativePersistence(AsyncStorage),
-    });
+    // For Firebase v12, we'll use the default auth for now
+    // AsyncStorage persistence can be added later if needed
+    auth = getAuth(app);
   } catch (error) {
-    // Fallback to default auth if AsyncStorage is not available
+    // Fallback to default auth
     auth = getAuth(app);
   }
 }

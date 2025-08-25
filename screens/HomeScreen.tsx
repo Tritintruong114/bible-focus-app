@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import { theme } from "../types/theme";
+import Logo from "../components/Logo";
 
 const HomeScreen: React.FC = () => {
   const { user } = useAuth();
@@ -78,6 +79,9 @@ const HomeScreen: React.FC = () => {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Header */}
           <View style={styles.header}>
+            <View style={styles.logoContainer}>
+              <Logo size={80} />
+            </View>
             <Text style={styles.greeting}>{getGreeting()}</Text>
             <Text style={styles.userName}>
               {user?.displayName || "Believer"}
@@ -191,6 +195,10 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
     marginBottom: theme.spacing.xl,
+  },
+  logoContainer: {
+    marginBottom: theme.spacing.md,
+    alignItems: "center",
   },
   greeting: {
     fontSize: theme.typography.h3.fontSize,
